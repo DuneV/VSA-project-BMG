@@ -506,7 +506,50 @@ footer.credits {
   }
 }
 
+.flashcards-step {
+  animation: fadeSlide 0.5s ease both;
+}
 
+.flashcard {
+  background: rgba(255, 255, 255, 0.4);
+  border: 2px solid var(--petal-dark);
+  border-radius: 20px;
+  padding: 28px 22px;
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  animation: fadeSlide 0.35s ease both;
+}
+
+.flashcard-text {
+  font-size: 1.1rem;
+  line-height: 1.5;
+  color: var(--text);
+  margin: 0;
+  font-style: italic;
+}
+
+.flashcard-progress {
+  font-size: 0.85rem;
+  color: var(--stem);
+  margin-bottom: 20px;
+}
+
+.flashcard-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.flashcard-nav .link-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  text-decoration: none;
+}
 .game-fail-msg {
   color: var(--rose);
   font-weight: 700;

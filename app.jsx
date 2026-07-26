@@ -27,11 +27,11 @@ const MESSAGES = {
     'Dame una oportunidad, va a valer la pena no por 5 minutos ni por unos meses, por toda la vida. Te lo prometo.',
   ],
   gameTitle: 'Antes de empezar...',
-gameSubtitle: 'Atrapa girasoles y corazones, ¡evita las empanadas!',
-gameScoreLabel: 'atrapados',
-gameGoal: 10,
-gameSkipButton: 'Prefiero pasar directo',
-gameFailMessage: '¡Cuidado, esa era una empanada! Empezamos de nuevo!',
+  gameSubtitle: 'Atrapa girasoles y corazones, ¡evita las empanadas!',
+  gameScoreLabel: 'atrapados',
+  gameGoal: 10,
+  gameSkipButton: 'Prefiero pasar directo',
+  gameFailMessage: '¡Cuidado, esa era una empanada! Empezamos de nuevo!',
   convinceTitle: 'Espera un momento...',
   convincePhrase: 'Te amo, eres la mujer de mi vida.',
   convinceConfirmButton: 'Sí, te doy una oportunidad',
@@ -46,7 +46,18 @@ gameFailMessage: '¡Cuidado, esa era una empanada! Empezamos de nuevo!',
   finalMessage: 'Cada instante que paso a tu lado es un regalo, apoyame, quiereme, cuidame, y yo te amaré con todo mi corazón, y te haré feliz todos los días de nuestra vida juntos, intentando enam',
 
   footer: 'Hecho con cariño por Daniel. 💛',
-
+  flashcardsTitle: 'Antes de preguntarte...',
+  flashcardsSubtitle: 'Algunas razones por las que vales la pena 🌻',
+  flashcardsPrevButton: '⬅️ Anterior',
+  flashcardsNextButton: 'Siguiente ➡️',
+  flashcardsDoneButton: 'Ya lo sé, sigamos',
+  flashcards: [
+    'Tu sonrisa que ilumina hasta mi peor día.',
+    'Lo fuerte y decidida que eres.',
+    'Tu manera de cuidar a quienes amas.',
+    'Tu inteligencia y esa forma tan tuya de ver el mundo.',
+    'Todo lo que hemos construido juntos hasta hoy.',
+  ],
   // Track de Spotify que se muestra al final de la tarjeta.
   // Para cambiar la canción, reemplaza spotifyTrackId por el ID
   // que aparece en la URL de Spotify: open.spotify.com/track/ESTE_ID
@@ -68,7 +79,52 @@ function QualitiesList() {
     </div>
   );
 }
+function FlashcardsStep({ onComplete }) {
+  const cards = MESSAGES.flashcards;
+  const [index, setIndex] = React.useState(0);
+  const isLast = index === cards.length - 1;
 
+  function next() {
+    if (isLast) {
+      onComplete();
+    } else {
+      setIndex((i) => i + 1);
+    }
+  }
+
+  function prev() {
+    setIndex((i) => Math.max(i - 1, 0));
+  }
+
+  return (
+    <div className="flashcards-step">
+      <h1 className="title">{MESSAGES.flashcardsTitle}</h1>
+      <p className="subtitle">{MESSAGES.flashcardsSubtitle}</p>
+
+      <div className="flashcard" key={index}>
+        <p className="flashcard-text">{cards[index]}</p>
+      </div>
+
+      <div className="flashcard-progress">
+        {index + 1} / {cards.length}
+      </div>
+
+      <div className="flashcard-nav">
+        <button
+          type="button"
+          className="link-btn"
+          onClick={prev}
+          disabled={index === 0}
+        >
+          {MESSAGES.flashcardsPrevButton}
+        </button>
+        <LoveButton onClick={next}>
+          {isLast ? MESSAGES.flashcardsDoneButton : MESSAGES.flashcardsNextButton}
+        </LoveButton>
+      </div>
+    </div>
+  );
+}
 function GameStep({ onComplete }) {
   const [items, setItems] = React.useState([]);
   const [score, setScore] = React.useState(0);
@@ -76,7 +132,6 @@ function GameStep({ onComplete }) {
   const nextId = React.useRef(0);
   const goal = MESSAGES.gameGoal;
 
-  // Cuando se alcanza la meta, avanza automáticamente tras un pequeño delay
   React.useEffect(() => {
     if (score >= goal) {
       const t = setTimeout(onComplete, 900);
@@ -84,29 +139,27 @@ function GameStep({ onComplete }) {
     }
   }, [score, goal, onComplete]);
 
-  // Genera nuevos elementos cayendo: girasol, corazón o empanada (trampa)
- React.useEffect(() => {
-  if (score >= goal) return;
-  const interval = setInterval(() => {
-    setItems((prev) => {
-      if (prev.length >= 15) return prev;
-      const id = nextId.current++;
-      const roll = Math.random();
-      const emoji = roll < 0.35 ? '🥟' : roll < 0.65 ? '🌻' : '💛';
-      const isTrap = emoji === '🥟';
-      const left = 5 + Math.random() * 85;
-      const duration = 1.8 + Math.random() * 1.4;
-      return [...prev, { id, emoji, isTrap, left, duration }];
-    });
-  }, 420);
-  return () => clearInterval(interval);
-}, [score, goal]);
+  React.useEffect(() => {
+    if (score >= goal) return;
+    const interval = setInterval(() => {
+      setItems((prev) => {
+        if (prev.length >= 15) return prev;
+        const id = nextId.current++;
+        const roll = Math.random();
+        const emoji = roll < 0.35 ? '🥟' : roll < 0.65 ? '🌻' : '💛';
+        const isTrap = emoji === '🥟';
+        const left = 5 + Math.random() * 85;
+        const duration = 1.8 + Math.random() * 1.4;
+        return [...prev, { id, emoji, isTrap, left, duration }];
+      });
+    }, 420);
+    return () => clearInterval(interval);
+  }, [score, goal]);
 
   function catchItem(id, isTrap) {
     setItems((prev) => prev.filter((it) => it.id !== id));
 
     if (isTrap) {
-      // Tocó una empanada: se reinicia el progreso
       setScore(0);
       setFailFlash(true);
       setTimeout(() => setFailFlash(false), 900);
@@ -115,8 +168,19 @@ function GameStep({ onComplete }) {
     }
   }
 
-  function removeIfMissed(id) {
-    setItems((prev) => prev.filter((it) => it.id !== id));
+  // 👇 Ahora, si un girasol/corazón llega al fondo sin ser atrapado,
+  // resta un punto (nunca por debajo de 0). Las empanadas que se
+  // "escapan" no penalizan ni suman: simplemente desaparecen.
+  function handleMiss(item) {
+    setItems((prev) => prev.filter((it) => it.id !== item.id));
+    if (!item.isTrap) {
+      setScore((s) => Math.max(s - 1, 0));
+    }
+  }
+
+  function handleTouch(e, item) {
+    e.preventDefault();
+    catchItem(item.id, item.isTrap);
   }
 
   return (
@@ -137,9 +201,10 @@ function GameStep({ onComplete }) {
             className={`falling-item ${it.isTrap ? 'falling-item-trap' : ''}`}
             style={{ left: `${it.left}%`, animationDuration: `${it.duration}s` }}
             onClick={() => catchItem(it.id, it.isTrap)}
-            onAnimationEnd={() => removeIfMissed(it.id)}
+            onTouchStart={(e) => handleTouch(e, it)}
+            onAnimationEnd={() => handleMiss(it)}
           >
-            {it.emoji}
+            {it.isTrap ? <Empanada size={30} /> : it.emoji}
           </span>
         ))}
       </div>
@@ -226,7 +291,30 @@ function Sunflower({ size = 70, bloomDur, bloomDelay }) {
     </svg>
   );
 }
+function Empanada({ size = 30 }) {
+  const uid = React.useId().replace(/:/g, '');
+  const gradId = `empanadaGrad-${uid}`;
 
+  return (
+    <svg viewBox="0 0 100 60" width={size} height={size * 0.6} xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#F0C078" />
+          <stop offset="100%" stopColor="#C67B33" />
+        </linearGradient>
+      </defs>
+      <path d="M8,50 A42,42 0 0 1 92,50 Z" fill={`url(#${gradId})`} stroke="#8B5A2B" strokeWidth="3" />
+      <g fill="none" stroke="#8B5A2B" strokeWidth="2.5">
+        <path d="M13,50 q4,-7 8,0" />
+        <path d="M27,50 q4,-7 8,0" />
+        <path d="M41,50 q4,-7 8,0" />
+        <path d="M55,50 q4,-7 8,0" />
+        <path d="M69,50 q4,-7 8,0" />
+        <path d="M83,50 q4,-7 8,0" />
+      </g>
+    </svg>
+  );
+}
 // ------------------------------------------------------------
 // SunflowerField: campo de girasoles de fondo.
 // ------------------------------------------------------------
@@ -436,7 +524,7 @@ function YesStep() {
 // App: orquesta los tres pasos.
 // ------------------------------------------------------------
 function App() {
-  const [step, setStep] = React.useState('game'); 
+  const [step, setStep] = React.useState('game');
 
   return (
     <div className="app-shell">
@@ -444,11 +532,12 @@ function App() {
       <FloatingHearts />
 
       <div className="card">
-      <div className="hero-sunflower">
-        <Sunflower size={90} bloomDur="3.5s" bloomDelay="0s" />
-      </div>
+        <div className="hero-sunflower">
+          <Sunflower size={90} bloomDur="3.5s" bloomDelay="0s" />
+        </div>
 
-        {step === 'game' && <GameStep onComplete={() => setStep('ask')} />}
+        {step === 'game' && <GameStep onComplete={() => setStep('flashcards')} />}
+        {step === 'flashcards' && <FlashcardsStep onComplete={() => setStep('ask')} />}
         {step === 'ask' && <AskStep onGiveChance={() => setStep('convince')} />}
         {step === 'convince' && (
           <ConvinceStep onConfirm={() => setStep('yes')} onBack={() => setStep('ask')} />
@@ -462,6 +551,9 @@ function App() {
     </div>
   );
 }
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(<App />);
