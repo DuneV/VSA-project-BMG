@@ -5,7 +5,7 @@
 // ============================================================
 
 // ------------------------------------------------------------
-// ✏️  EDITA AQUÍ todos los textos de la página.
+//   EDITA AQUÍ todos los textos de la página.
 //     Cambiar cualquier mensaje solo requiere tocar este bloque,
 //     no hace falta buscar en el resto del código.
 // ------------------------------------------------------------
@@ -32,14 +32,14 @@ const MESSAGES = {
   convinceConfirmButton: 'Sí, te doy una oportunidad',
   convinceBackButton: 'Necesito pensarlo un poco más',
 
-  finalMessage: 'Gracias por darme una oportunidad. Prometo cuidar esto con todo mi corazón.',
+  finalMessage: 'Cada instante que paso a tu lado es un regalo, apoyame, quiereme, cuidame, y yo te amaré con todo mi corazón. 🌻',
 
   footer: 'Hecho con cariño',
 
   // Track de Spotify que se muestra al final de la tarjeta.
   // Para cambiar la canción, reemplaza spotifyTrackId por el ID
   // que aparece en la URL de Spotify: open.spotify.com/track/ESTE_ID
-  spotifyLabel: 'Nuestra canción 🎶',
+  spotifyLabel: 'Nuestra canción',
   spotifyTrackId: '6GUx2EFDWF0esRsPUqwD4x', // "Solamente Tú" — Pablo Alborán
 };
 
@@ -213,19 +213,27 @@ function LoveButton({ onClick, children }) {
 // que el cursor se acerca, y nunca "se rinde": solo se vuelve más
 // insistente, ciclando por MESSAGES.noDodgeMessages.
 // ------------------------------------------------------------
+const RUNAWAY_BTN_WIDTH = 260;
+const RUNAWAY_BTN_HEIGHT = 56;
+
 function RunawayButton() {
   const btnRef = React.useRef(null);
   const [pos, setPos] = React.useState(null); // null = posición normal en la fila
   const [msgIndex, setMsgIndex] = React.useState(0);
 
   function dodge() {
-    const btn = btnRef.current;
-    if (!btn) return;
+    // visualViewport ayuda en móviles (barra de direcciones que aparece/
+    // desaparece), y clientWidth/clientHeight evita contar el scrollbar
+    // como si fuera espacio disponible.
+    const vw = window.visualViewport?.width ?? document.documentElement.clientWidth;
+    const vh = window.visualViewport?.height ?? document.documentElement.clientHeight;
 
-    const rect = btn.getBoundingClientRect();
     const margin = 24;
-    const maxX = Math.max(margin, window.innerWidth - rect.width - margin);
-    const maxY = Math.max(margin, window.innerHeight - rect.height - margin);
+    const w = RUNAWAY_BTN_WIDTH;
+    const h = RUNAWAY_BTN_HEIGHT;
+
+    const maxX = Math.max(margin, vw - w - margin);
+    const maxY = Math.max(margin, vh - h - margin);
 
     const x = margin + Math.random() * (maxX - margin);
     const y = margin + Math.random() * (maxY - margin);
@@ -239,10 +247,11 @@ function RunawayButton() {
         position: 'fixed',
         left: pos.x,
         top: pos.y,
+        width: RUNAWAY_BTN_WIDTH,
         zIndex: 50,
         transition: 'left 0.28s cubic-bezier(.34,1.56,.64,1), top 0.28s cubic-bezier(.34,1.56,.64,1)',
       }
-    : { transition: 'transform 0.28s ease' };
+    : { width: RUNAWAY_BTN_WIDTH, transition: 'transform 0.28s ease' };
 
   return (
     <button
