@@ -85,20 +85,22 @@ function GameStep({ onComplete }) {
   }, [score, goal, onComplete]);
 
   // Genera nuevos elementos cayendo: girasol, corazón o empanada (trampa)
-  React.useEffect(() => {
-    if (score >= goal) return;
-    const interval = setInterval(() => {
+ React.useEffect(() => {
+  if (score >= goal) return;
+  const interval = setInterval(() => {
+    setItems((prev) => {
+      if (prev.length >= 15) return prev;
       const id = nextId.current++;
       const roll = Math.random();
-      // ~35% de probabilidad de empanada, para que sea retador sin ser imposible
       const emoji = roll < 0.35 ? '🥟' : roll < 0.65 ? '🌻' : '💛';
       const isTrap = emoji === '🥟';
       const left = 5 + Math.random() * 85;
-      const duration = 1.8 + Math.random() * 1.4; // más rápido que antes
-      setItems((prev) => [...prev, { id, emoji, isTrap, left, duration }]);
-    }, 420); // spawns más frecuentes
-    return () => clearInterval(interval);
-  }, [score, goal]);
+      const duration = 1.8 + Math.random() * 1.4;
+      return [...prev, { id, emoji, isTrap, left, duration }];
+    });
+  }, 420);
+  return () => clearInterval(interval);
+}, [score, goal]);
 
   function catchItem(id, isTrap) {
     setItems((prev) => prev.filter((it) => it.id !== id));

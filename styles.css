@@ -506,12 +506,7 @@ footer.credits {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .falling-item {
-    animation: none !important;
-    top: 40%;
-  }
-}
+
 .game-fail-msg {
   color: var(--rose);
   font-weight: 700;
