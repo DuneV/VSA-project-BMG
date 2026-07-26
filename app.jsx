@@ -20,21 +20,27 @@ const MESSAGES = {
   // al cursor. Se van repitiendo en ciclo, cada vez más insistentes.
   noDodgeMessages: [
     'No dar oportunidad',
-    '¿Segura que no?',
-    'Espera, no te vayas...',
-    'Vamos, piénsalo bien',
-    'No me hagas esto 🥺',
-    'Dame una oportunidad, va a valer la pena',
+    '¿Segura que no? Solo te pido un momento de tu vida para vivirla toda...',
+    'Espera, no te vayas... Tenemos una sola vida, y quiero vivirla contigo.',
+    'Vamos, piénsalo bien, se mi apoyo incondicional y te lo agradeceré toda la vida.',
+    'No me hagas esto, no me dejes solo, te necesito a mi lado.',
+    'Dame una oportunidad, va a valer la pena no por 5 minutos ni por unos meses, por toda la vida. Te lo prometo.',
   ],
 
   convinceTitle: 'Espera un momento...',
   convincePhrase: 'Te amo, eres la mujer de mi vida.',
   convinceConfirmButton: 'Sí, te doy una oportunidad',
   convinceBackButton: 'Necesito pensarlo un poco más',
+  qualitiesTitle: 'Por eso te admiro tanto:',
+  qualities: [
+    'Tu sonrisa que ilumina hasta mi peor día',
+    'Lo fuerte y decidida que eres',
+    'Tu manera de cuidar a quienes amas',
+    'Tu inteligencia y esa forma tan tuya de ver el mundo',
+  ],
+  finalMessage: 'Cada instante que paso a tu lado es un regalo, apoyame, quiereme, cuidame, y yo te amaré con todo mi corazón, y te haré feliz todos los días de nuestra vida juntos, intentando enam',
 
-  finalMessage: 'Cada instante que paso a tu lado es un regalo, apoyame, quiereme, cuidame, y yo te amaré con todo mi corazón. 🌻',
-
-  footer: 'Hecho con cariño',
+  footer: 'Hecho con cariño por Daniel. 💛',
 
   // Track de Spotify que se muestra al final de la tarjeta.
   // Para cambiar la canción, reemplaza spotifyTrackId por el ID
@@ -42,7 +48,21 @@ const MESSAGES = {
   spotifyLabel: 'Nuestra canción',
   spotifyTrackId: '6GUx2EFDWF0esRsPUqwD4x', // "Solamente Tú" — Pablo Alborán
 };
-
+function QualitiesList() {
+  return (
+    <div className="qualities-box">
+      <p className="qualities-title">{MESSAGES.qualitiesTitle}</p>
+      <ul className="qualities-list">
+        {MESSAGES.qualities.map((q, i) => (
+          <li key={i} className="qualities-item">
+            <span className="qualities-icon">🌻</span>
+            {q}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 // ------------------------------------------------------------
 // Sunflower: girasol en SVG, con dos anillos de pétalos y
 // degradado para que se vea más realista y bonito.
@@ -311,6 +331,7 @@ function ConvinceStep({ onConfirm, onBack }) {
     <div className="confirm-box">
       <h1 className="title">{MESSAGES.convinceTitle}</h1>
       <p className="confirm-phrase">{MESSAGES.convincePhrase}</p>
+      <QualitiesList />
       <LoveButton onClick={onConfirm}>{MESSAGES.convinceConfirmButton}</LoveButton>
       <br />
       <button type="button" className="link-btn" onClick={onBack}>

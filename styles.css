@@ -400,3 +400,55 @@ footer.credits {
     max-width: 240px;
   }
 }
+
+/* ---------- Lista de cualidades ---------- */
+
+.qualities-box {
+  margin: 4px 0 30px;
+  text-align: left;
+  animation: fadeSlide 0.6s ease 0.15s both;
+}
+
+.qualities-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-align: center;
+  margin: 0 0 14px;
+  font-style: italic;
+}
+
+.qualities-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.qualities-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.98rem;
+  line-height: 1.45;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(224, 168, 36, 0.35);
+  border-radius: 14px;
+  padding: 10px 14px;
+}
+
+.qualities-icon {
+  flex-shrink: 0;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .qualities-item {
+    font-size: 0.92rem;
+    padding: 9px 12px;
+  }
+}
