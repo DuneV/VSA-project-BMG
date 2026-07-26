@@ -48,15 +48,15 @@ const MESSAGES = {
   footer: 'Hecho con cariño por Daniel. 💛',
   flashcardsTitle: 'Antes de preguntarte...',
   flashcardsSubtitle: 'Algunas razones por las que vales la pena 🌻',
-  flashcardsPrevButton: '⬅️ Anterior',
-  flashcardsNextButton: 'Siguiente ➡️',
+  flashcardsPrevButton: 'Anterior',
+  flashcardsNextButton: 'Siguiente',
   flashcardsDoneButton: 'Ya lo sé, sigamos',
   flashcards: [
-    'Tu sonrisa que ilumina hasta mi peor día.',
-    'Lo fuerte y decidida que eres.',
-    'Tu manera de cuidar a quienes amas.',
-    'Tu inteligencia y esa forma tan tuya de ver el mundo.',
-    'Todo lo que hemos construido juntos hasta hoy.',
+    'Eres la persona que me enseño a vivir y solo me queda agradecer.',
+    'Eres la que me enseño que no importa que tan mal esten las cosas siempre existira una persona rubia, con el pelo largo y mucha actitud que te puede salvar el día.',
+    'Eres la que me enseño a ser mejor persona, a amar y entender que lo amado tambien hace que nos sintamos felices.',
+    'Tu alegria que ilumina hasta mi peor día, los cuartos oscuros que le das vida y todo lo que tienes.',
+    'Tu alma que entiende que todo lo que vivimos fue por ser humanos y que este hombre se merece una segunda parte de enamorarte.',
   ],
   // Track de Spotify que se muestra al final de la tarjeta.
   // Para cambiar la canción, reemplaza spotifyTrackId por el ID
