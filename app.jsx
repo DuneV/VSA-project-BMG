@@ -26,7 +26,11 @@ const MESSAGES = {
     'No me hagas esto, no me dejes solo, te necesito a mi lado.',
     'Dame una oportunidad, va a valer la pena no por 5 minutos ni por unos meses, por toda la vida. Te lo prometo.',
   ],
-
+  gameTitle: 'Antes de empezar...',
+  gameSubtitle: 'Atrapa los girasoles y corazones 🌻💛',
+  gameScoreLabel: 'atrapados',
+  gameGoal: 8,
+  gameSkipButton: 'Prefiero pasar directo',
   convinceTitle: 'Espera un momento...',
   convincePhrase: 'Te amo, eres la mujer de mi vida.',
   convinceConfirmButton: 'Sí, te doy una oportunidad',
@@ -60,6 +64,72 @@ function QualitiesList() {
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+function GameStep({ onComplete }) {
+  const [items, setItems] = React.useState([]);
+  const [score, setScore] = React.useState(0);
+  const nextId = React.useRef(0);
+  const goal = MESSAGES.gameGoal;
+
+  // Cuando se alcanza la meta, avanza automáticamente tras un pequeño delay
+  React.useEffect(() => {
+    if (score >= goal) {
+      const t = setTimeout(onComplete, 900);
+      return () => clearTimeout(t);
+    }
+  }, [score, goal, onComplete]);
+
+  // Genera nuevos elementos cayendo, hasta llegar a la meta
+  React.useEffect(() => {
+    if (score >= goal) return;
+    const interval = setInterval(() => {
+      const id = nextId.current++;
+      const emoji = Math.random() < 0.6 ? '🌻' : '💛';
+      const left = 5 + Math.random() * 85; // % dentro del área de juego
+      const duration = 3.2 + Math.random() * 2; // variedad de velocidad
+      setItems((prev) => [...prev, { id, emoji, left, duration }]);
+    }, 650);
+    return () => clearInterval(interval);
+  }, [score, goal]);
+
+  function catchItem(id) {
+    setItems((prev) => prev.filter((it) => it.id !== id));
+    setScore((s) => Math.min(s + 1, goal));
+  }
+
+  function removeIfMissed(id) {
+    setItems((prev) => prev.filter((it) => it.id !== id));
+  }
+
+  return (
+    <div className="game-step">
+      <h1 className="title">{MESSAGES.gameTitle}</h1>
+      <p className="subtitle">{MESSAGES.gameSubtitle}</p>
+
+      <div className="game-score">
+        {Math.min(score, goal)}/{goal} {MESSAGES.gameScoreLabel}
+      </div>
+
+      <div className="game-area">
+        {items.map((it) => (
+          <span
+            key={it.id}
+            className="falling-item"
+            style={{ left: `${it.left}%`, animationDuration: `${it.duration}s` }}
+            onClick={() => catchItem(it.id)}
+            onAnimationEnd={() => removeIfMissed(it.id)}
+          >
+            {it.emoji}
+          </span>
+        ))}
+      </div>
+
+      <button type="button" className="link-btn" onClick={onComplete}>
+        {MESSAGES.gameSkipButton}
+      </button>
     </div>
   );
 }
@@ -349,7 +419,7 @@ function YesStep() {
 // App: orquesta los tres pasos.
 // ------------------------------------------------------------
 function App() {
-  const [step, setStep] = React.useState('ask');
+  const [step, setStep] = React.useState('game'); 
 
   return (
     <div className="app-shell">
@@ -361,6 +431,7 @@ function App() {
         <Sunflower size={90} bloomDur="3.5s" bloomDelay="0s" />
       </div>
 
+        {step === 'game' && <GameStep onComplete={() => setStep('ask')} />}
         {step === 'ask' && <AskStep onGiveChance={() => setStep('convince')} />}
         {step === 'convince' && (
           <ConvinceStep onConfirm={() => setStep('yes')} onBack={() => setStep('ask')} />
