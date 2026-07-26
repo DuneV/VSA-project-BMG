@@ -1,12 +1,61 @@
 // ============================================================
 // app.jsx — Todos los componentes en un solo archivo.
-// Se cargan vía Babel standalone directamente en el navegador,
-// sin necesidad de build step. Por eso conviene tener un único
-// archivo: menos peticiones de red que puedan fallar por rutas.
+// Se carga vía Babel standalone directamente en el navegador,
+// sin necesidad de build step.
 // ============================================================
 
-// ---------- Sunflower: un girasol SVG reutilizable ----------
+// ------------------------------------------------------------
+// ✏️  EDITA AQUÍ todos los textos de la página.
+//     Cambiar cualquier mensaje solo requiere tocar este bloque,
+//     no hace falta buscar en el resto del código.
+// ------------------------------------------------------------
+const MESSAGES = {
+  title: '¿Me das una oportunidad?',
+  subtitle: 'Solo tú decides 🌻',
+
+  yesButtonInitial: 'Dame una oportunidad',
+  noButtonInitial: 'No dar oportunidad',
+
+  // Frases que va mostrando el botón "No" cada vez que se le escapa
+  // al cursor. Se van repitiendo en ciclo, cada vez más insistentes.
+  noDodgeMessages: [
+    'No dar oportunidad',
+    '¿Segura que no?',
+    'Espera, no te vayas...',
+    'Vamos, piénsalo bien',
+    'No me hagas esto 🥺',
+    'Dame una oportunidad, va a valer la pena',
+  ],
+
+  convinceTitle: 'Espera un momento...',
+  convincePhrase: 'Te amo, eres la mujer de mi vida.',
+  convinceConfirmButton: 'Sí, te doy una oportunidad',
+  convinceBackButton: 'Necesito pensarlo un poco más',
+
+  finalMessage: 'Gracias por darme una oportunidad. Prometo cuidar esto con todo mi corazón.',
+
+  footer: 'Hecho con cariño',
+
+  // Track de Spotify que se muestra al final de la tarjeta.
+  // Para cambiar la canción, reemplaza spotifyTrackId por el ID
+  // que aparece en la URL de Spotify: open.spotify.com/track/ESTE_ID
+  spotifyLabel: 'Nuestra canción 🎶',
+  spotifyTrackId: '6GUx2EFDWF0esRsPUqwD4x', // "Solamente Tú" — Pablo Alborán
+};
+
+// ------------------------------------------------------------
+// Sunflower: girasol en SVG, con dos anillos de pétalos y
+// degradado para que se vea más realista y bonito.
+// ------------------------------------------------------------
 function Sunflower({ size = 70, bloomDur, bloomDelay }) {
+  const uid = React.useId().replace(/:/g, '');
+  const petalGradId = `petalGrad-${uid}`;
+  const centerGradId = `centerGrad-${uid}`;
+  const seedPatternId = `seedPattern-${uid}`;
+
+  const outerPetals = Array.from({ length: 10 });
+  const innerPetals = Array.from({ length: 10 });
+
   return (
     <svg
       viewBox="0 0 100 100"
@@ -16,20 +65,64 @@ function Sunflower({ size = 70, bloomDur, bloomDelay }) {
       className="sunflower-bloom"
       style={bloomDur ? { animationDuration: bloomDur, animationDelay: bloomDelay } : undefined}
     >
-      <ellipse cx="50" cy="15" rx="10" ry="16" fill="#F7C948" />
-      <ellipse cx="50" cy="85" rx="10" ry="16" fill="#F7C948" />
-      <ellipse cx="15" cy="50" rx="16" ry="10" fill="#F7C948" />
-      <ellipse cx="85" cy="50" rx="16" ry="10" fill="#F7C948" />
-      <ellipse cx="25" cy="25" rx="10" ry="16" fill="#F7C948" transform="rotate(45 25 25)" />
-      <ellipse cx="75" cy="25" rx="10" ry="16" fill="#F7C948" transform="rotate(-45 75 25)" />
-      <ellipse cx="25" cy="75" rx="10" ry="16" fill="#F7C948" transform="rotate(-45 25 75)" />
-      <ellipse cx="75" cy="75" rx="10" ry="16" fill="#F7C948" transform="rotate(45 75 75)" />
-      <circle cx="50" cy="50" r="20" fill="#6B4A1F" />
+      <defs>
+        <linearGradient id={petalGradId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FFE27A" />
+          <stop offset="55%" stopColor="#F7C948" />
+          <stop offset="100%" stopColor="#E0A824" />
+        </linearGradient>
+        <radialGradient id={centerGradId} cx="35%" cy="35%" r="70%">
+          <stop offset="0%" stopColor="#8A5B26" />
+          <stop offset="60%" stopColor="#6B4A1F" />
+          <stop offset="100%" stopColor="#4A3315" />
+        </radialGradient>
+        <pattern id={seedPatternId} width="6" height="6" patternUnits="userSpaceOnUse">
+          <circle cx="3" cy="3" r="1.1" fill="rgba(0,0,0,0.25)" />
+        </pattern>
+      </defs>
+
+      {/* Anillo exterior de pétalos, más largos */}
+      <g>
+        {outerPetals.map((_, i) => (
+          <ellipse
+            key={`outer-${i}`}
+            cx="50"
+            cy="12"
+            rx="8.5"
+            ry="17"
+            fill={`url(#${petalGradId})`}
+            transform={`rotate(${(360 / outerPetals.length) * i} 50 50)`}
+          />
+        ))}
+      </g>
+
+      {/* Anillo interior de pétalos, más cortos, intercalados */}
+      <g>
+        {innerPetals.map((_, i) => (
+          <ellipse
+            key={`inner-${i}`}
+            cx="50"
+            cy="20"
+            rx="7"
+            ry="12"
+            fill={`url(#${petalGradId})`}
+            opacity="0.95"
+            transform={`rotate(${(360 / innerPetals.length) * i + 18} 50 50)`}
+          />
+        ))}
+      </g>
+
+      {/* Centro con textura de semillas */}
+      <circle cx="50" cy="50" r="19" fill={`url(#${centerGradId})`} />
+      <circle cx="50" cy="50" r="19" fill={`url(#${seedPatternId})`} />
+      <circle cx="50" cy="50" r="19" fill="none" stroke="#3D2A10" strokeWidth="0.6" opacity="0.4" />
     </svg>
   );
 }
 
-// ---------- SunflowerField: campo de girasoles de fondo ----------
+// ------------------------------------------------------------
+// SunflowerField: campo de girasoles de fondo.
+// ------------------------------------------------------------
 const SUNFLOWER_LAYOUT = [
   { top: '5%',  left: '8%',  size: 75, swayDur: '4.5s', swayDelay: '0s',   bloomDur: '3.8s', bloomDelay: '0.2s', driftDur: '5.5s', driftDelay: '0s' },
   { top: '15%', left: '80%', size: 60, swayDur: '5.2s', swayDelay: '0.6s', bloomDur: '4.2s', bloomDelay: '1s',   driftDur: '6.2s', driftDelay: '0.4s' },
@@ -73,7 +166,9 @@ function SunflowerField() {
   );
 }
 
-// ---------- FloatingHearts: corazones flotantes de fondo ----------
+// ------------------------------------------------------------
+// FloatingHearts: corazones flotantes de fondo.
+// ------------------------------------------------------------
 const HEART_LAYOUT = [
   { left: '4%',  size: 16, dur: '9s',   delay: '0s',  drift: '30px' },
   { left: '18%', size: 22, dur: '11s',  delay: '2s',  drift: '-20px' },
@@ -101,7 +196,9 @@ function FloatingHearts() {
   );
 }
 
-// ---------- LoveButton: botón principal "Dame una oportunidad" ----------
+// ------------------------------------------------------------
+// LoveButton: botón principal "Dame una oportunidad".
+// ------------------------------------------------------------
 function LoveButton({ onClick, children }) {
   return (
     <button type="button" className="romantic-btn btn-yes" onClick={onClick}>
@@ -110,57 +207,90 @@ function LoveButton({ onClick, children }) {
   );
 }
 
-// ---------- RunawayButton: botón "No dar oportunidad" que se escapa ----------
-function RunawayButton({ onGiveUp }) {
-  const maxDodges = 6;
-  const [dodges, setDodges] = React.useState(0);
-  const [pos, setPos] = React.useState({ x: 0, y: 0 });
-  const [caught, setCaught] = React.useState(false);
+// ------------------------------------------------------------
+// RunawayButton: botón "No dar oportunidad".
+// Se escapa por TODA la pantalla (no solo unos pixeles) cada vez
+// que el cursor se acerca, y nunca "se rinde": solo se vuelve más
+// insistente, ciclando por MESSAGES.noDodgeMessages.
+// ------------------------------------------------------------
+function RunawayButton() {
+  const btnRef = React.useRef(null);
+  const [pos, setPos] = React.useState(null); // null = posición normal en la fila
+  const [msgIndex, setMsgIndex] = React.useState(0);
 
   function dodge() {
-    if (dodges >= maxDodges || caught) return;
-    const rangeX = 90;
-    const rangeY = 40;
-    const x = (Math.random() - 0.5) * 2 * rangeX;
-    const y = (Math.random() - 0.5) * 2 * rangeY;
+    const btn = btnRef.current;
+    if (!btn) return;
+
+    const rect = btn.getBoundingClientRect();
+    const margin = 24;
+    const maxX = Math.max(margin, window.innerWidth - rect.width - margin);
+    const maxY = Math.max(margin, window.innerHeight - rect.height - margin);
+
+    const x = margin + Math.random() * (maxX - margin);
+    const y = margin + Math.random() * (maxY - margin);
+
     setPos({ x, y });
-    setDodges((d) => d + 1);
+    setMsgIndex((i) => (i + 1) % MESSAGES.noDodgeMessages.length);
   }
 
-  function handleClick() {
-    if (dodges < maxDodges) {
-      dodge();
-      return;
-    }
-    setCaught(true);
-    if (onGiveUp) onGiveUp();
-  }
+  const style = pos
+    ? {
+        position: 'fixed',
+        left: pos.x,
+        top: pos.y,
+        zIndex: 50,
+        transition: 'left 0.28s cubic-bezier(.34,1.56,.64,1), top 0.28s cubic-bezier(.34,1.56,.64,1)',
+      }
+    : { transition: 'transform 0.28s ease' };
 
   return (
     <button
+      ref={btnRef}
       type="button"
       className="romantic-btn btn-no"
       onMouseEnter={dodge}
       onTouchStart={dodge}
-      onClick={handleClick}
-      style={{
-        transform: caught ? 'none' : `translate(${pos.x}px, ${pos.y}px)`,
-        transition: 'transform 0.35s cubic-bezier(.34,1.56,.64,1)',
-      }}
+      onClick={dodge}
+      style={style}
     >
-      {caught ? 'Está bien, tú ganas 🌻' : 'No dar oportunidad'}
+      {pos ? MESSAGES.noDodgeMessages[msgIndex] : MESSAGES.noButtonInitial}
     </button>
   );
 }
 
-// ---------- Pasos del flujo ----------
+// ------------------------------------------------------------
+// SpotifyEmbed: reproductor incrustado de la canción elegida.
+// ------------------------------------------------------------
+function SpotifyEmbed() {
+  return (
+    <div className="spotify-embed">
+      <p className="spotify-label">{MESSAGES.spotifyLabel}</p>
+      <iframe
+        title="Spotify player"
+        style={{ borderRadius: '14px' }}
+        src={`https://open.spotify.com/embed/track/${MESSAGES.spotifyTrackId}?utm_source=generator&theme=0`}
+        width="100%"
+        height="152"
+        frameBorder="0"
+        allowFullScreen=""
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        loading="lazy"
+      ></iframe>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------
+// Pasos del flujo: preguntar -> convencer -> confirmar
+// ------------------------------------------------------------
 function AskStep({ onGiveChance }) {
   return (
     <React.Fragment>
-      <h1 className="title">¿Me das una oportunidad?</h1>
-      <p className="subtitle">Solo tú decides 🌻</p>
+      <h1 className="title">{MESSAGES.title}</h1>
+      <p className="subtitle">{MESSAGES.subtitle}</p>
       <div className="buttons-row">
-        <LoveButton onClick={onGiveChance}>Dame una oportunidad</LoveButton>
+        <LoveButton onClick={onGiveChance}>{MESSAGES.yesButtonInitial}</LoveButton>
         <RunawayButton />
       </div>
     </React.Fragment>
@@ -170,27 +300,24 @@ function AskStep({ onGiveChance }) {
 function ConvinceStep({ onConfirm, onBack }) {
   return (
     <div className="confirm-box">
-      <h1 className="title">Espera un momento...</h1>
-      <p className="confirm-phrase">¿Estás segura? Te amo, eres la mujer de mi vida.</p>
-      <LoveButton onClick={onConfirm}>Sí, te doy una oportunidad</LoveButton>
+      <h1 className="title">{MESSAGES.convinceTitle}</h1>
+      <p className="confirm-phrase">{MESSAGES.convincePhrase}</p>
+      <LoveButton onClick={onConfirm}>{MESSAGES.convinceConfirmButton}</LoveButton>
       <br />
       <button type="button" className="link-btn" onClick={onBack}>
-        Necesito pensarlo un poco más
+        {MESSAGES.convinceBackButton}
       </button>
     </div>
   );
 }
 
 function YesStep() {
-  return (
-    <div className="final-message">
-      🌻 Gracias por darme una oportunidad. <br />
-      Prometo cuidar esto con todo mi corazón. 🌻
-    </div>
-  );
+  return <div className="final-message">🌻 {MESSAGES.finalMessage} 🌻</div>;
 }
 
-// ---------- App: orquesta los tres pasos ----------
+// ------------------------------------------------------------
+// App: orquesta los tres pasos.
+// ------------------------------------------------------------
 function App() {
   const [step, setStep] = React.useState('ask');
 
@@ -200,16 +327,20 @@ function App() {
       <FloatingHearts />
 
       <div className="card">
+      <div className="hero-sunflower">
         <Sunflower size={90} bloomDur="3.5s" bloomDelay="0s" />
+      </div>
 
         {step === 'ask' && <AskStep onGiveChance={() => setStep('convince')} />}
         {step === 'convince' && (
           <ConvinceStep onConfirm={() => setStep('yes')} onBack={() => setStep('ask')} />
         )}
         {step === 'yes' && <YesStep />}
+
+        <SpotifyEmbed />
       </div>
 
-      <footer className="credits">Hecho con cariño 🌻</footer>
+      <footer className="credits">{MESSAGES.footer}</footer>
     </div>
   );
 }

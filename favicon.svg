@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="petal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFE27A"/>
+      <stop offset="60%" stop-color="#F7C948"/>
+      <stop offset="100%" stop-color="#E0A824"/>
+    </linearGradient>
+    <radialGradient id="center" cx="35%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#8A5B26"/>
+      <stop offset="60%" stop-color="#6B4A1F"/>
+      <stop offset="100%" stop-color="#4A3315"/>
+    </radialGradient>
+  </defs>
+
+  <g>
+    <ellipse cx="50" cy="10" rx="11" ry="20" fill="url(#petal)"/>
+    <ellipse cx="50" cy="10" rx="11" ry="20" fill="url(#petal)" transform="rotate(45 50 50)"/>
+    <ellipse cx="50" cy="10" rx="11" ry="20" fill="url(#petal)" transform="rotate(90 50 50)"/>
+    <ellipse cx="50" cy="10" rx="11" ry="20" fill="url(#petal)" transform="rotate(135 50 50)"/>
+    <ellipse cx="50" cy="10" rx="11" ry="20" fill="url(#petal)" transform="rotate(180 50 50)"/>
+    <ellipse cx="50" cy="10" rx="11" ry="20" fill="url(#petal)" transform="rotate(225 50 50)"/>
+    <ellipse cx="50" cy="10" rx="11" ry="20" fill="url(#petal)" transform="rotate(270 50 50)"/>
+    <ellipse cx="50" cy="10" rx="11" ry="20" fill="url(#petal)" transform="rotate(315 50 50)"/>
+  </g>
+
+  <circle cx="50" cy="50" r="22" fill="url(#center)"/>
+  <circle cx="50" cy="50" r="22" fill="none" stroke="#3D2A10" stroke-width="1.2" opacity="0.4"/>
+</svg>
