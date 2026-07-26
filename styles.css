@@ -512,3 +512,25 @@ footer.credits {
     top: 40%;
   }
 }
+.game-fail-msg {
+  color: var(--rose);
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin: -4px 0 12px;
+  animation: fadeSlide 0.3s ease both;
+}
+
+.game-area-fail {
+  animation: shakeArea 0.4s ease;
+}
+
+@keyframes shakeArea {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(6px); }
+  75% { transform: translateX(-4px); }
+}
+
+.falling-item-trap {
+  filter: drop-shadow(0 0 2px rgba(217, 107, 107, 0.5));
+}

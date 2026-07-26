@@ -27,10 +27,11 @@ const MESSAGES = {
     'Dame una oportunidad, va a valer la pena no por 5 minutos ni por unos meses, por toda la vida. Te lo prometo.',
   ],
   gameTitle: 'Antes de empezar...',
-  gameSubtitle: 'Atrapa los girasoles y corazones 🌻💛',
-  gameScoreLabel: 'atrapados',
-  gameGoal: 8,
-  gameSkipButton: 'Prefiero pasar directo',
+gameSubtitle: 'Atrapa girasoles y corazones, ¡evita las empanadas!',
+gameScoreLabel: 'atrapados',
+gameGoal: 10,
+gameSkipButton: 'Prefiero pasar directo',
+gameFailMessage: '¡Cuidado, esa era una empanada! Empezamos de nuevo!',
   convinceTitle: 'Espera un momento...',
   convincePhrase: 'Te amo, eres la mujer de mi vida.',
   convinceConfirmButton: 'Sí, te doy una oportunidad',
@@ -71,6 +72,7 @@ function QualitiesList() {
 function GameStep({ onComplete }) {
   const [items, setItems] = React.useState([]);
   const [score, setScore] = React.useState(0);
+  const [failFlash, setFailFlash] = React.useState(false);
   const nextId = React.useRef(0);
   const goal = MESSAGES.gameGoal;
 
@@ -82,22 +84,33 @@ function GameStep({ onComplete }) {
     }
   }, [score, goal, onComplete]);
 
-  // Genera nuevos elementos cayendo, hasta llegar a la meta
+  // Genera nuevos elementos cayendo: girasol, corazón o empanada (trampa)
   React.useEffect(() => {
     if (score >= goal) return;
     const interval = setInterval(() => {
       const id = nextId.current++;
-      const emoji = Math.random() < 0.6 ? '🌻' : '💛';
-      const left = 5 + Math.random() * 85; // % dentro del área de juego
-      const duration = 3.2 + Math.random() * 2; // variedad de velocidad
-      setItems((prev) => [...prev, { id, emoji, left, duration }]);
-    }, 650);
+      const roll = Math.random();
+      // ~35% de probabilidad de empanada, para que sea retador sin ser imposible
+      const emoji = roll < 0.35 ? '🥟' : roll < 0.65 ? '🌻' : '💛';
+      const isTrap = emoji === '🥟';
+      const left = 5 + Math.random() * 85;
+      const duration = 1.8 + Math.random() * 1.4; // más rápido que antes
+      setItems((prev) => [...prev, { id, emoji, isTrap, left, duration }]);
+    }, 420); // spawns más frecuentes
     return () => clearInterval(interval);
   }, [score, goal]);
 
-  function catchItem(id) {
+  function catchItem(id, isTrap) {
     setItems((prev) => prev.filter((it) => it.id !== id));
-    setScore((s) => Math.min(s + 1, goal));
+
+    if (isTrap) {
+      // Tocó una empanada: se reinicia el progreso
+      setScore(0);
+      setFailFlash(true);
+      setTimeout(() => setFailFlash(false), 900);
+    } else {
+      setScore((s) => Math.min(s + 1, goal));
+    }
   }
 
   function removeIfMissed(id) {
@@ -113,13 +126,15 @@ function GameStep({ onComplete }) {
         {Math.min(score, goal)}/{goal} {MESSAGES.gameScoreLabel}
       </div>
 
-      <div className="game-area">
+      {failFlash && <p className="game-fail-msg">{MESSAGES.gameFailMessage}</p>}
+
+      <div className={`game-area ${failFlash ? 'game-area-fail' : ''}`}>
         {items.map((it) => (
           <span
             key={it.id}
-            className="falling-item"
+            className={`falling-item ${it.isTrap ? 'falling-item-trap' : ''}`}
             style={{ left: `${it.left}%`, animationDuration: `${it.duration}s` }}
-            onClick={() => catchItem(it.id)}
+            onClick={() => catchItem(it.id, it.isTrap)}
             onAnimationEnd={() => removeIfMissed(it.id)}
           >
             {it.emoji}
